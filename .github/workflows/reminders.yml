@@ -1,14 +1,16 @@
 name: Class reminders
+# One digest a day at 08:00 Cairo (06:00 UTC). The API sends each student a single
+# combined notification: today's lesson, the revisions due, and an unpaid subscription.
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '0 6 * * *'
   workflow_dispatch:
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Run reminders
+      - name: Run the daily digest
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          curl -sS --fail-with-body -m 120 --retry 3 --retry-delay 20 --retry-all-errors -o /dev/null -w 'status %{http_code}\n' -X POST -H "x-cron-key: $CRON_SECRET" -H "Content-Type: application/json" -d '{}' https://quran-academy-api-9upl.onrender.com/api/reminders/run
+          curl -sS --fail-with-body -m 120 --retry 3 --retry-delay 20 --retry-all-errors -o /dev/null -w 'status %{http_code}\n' -X POST -H "x-cron-key: $CRON_SECRET" -H "Content-Type: application/json" -d '{"digest":true}' https://quran-academy-api-9upl.onrender.com/api/reminders/run
